@@ -1,1 +1,104 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kirim-chiqim hisoblagichi</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: #0f172a; color: #f8fafc; }
+    .card { max-width: 520px; margin: 0 auto; background: #1e293b; border-radius: 16px; padding: 16px; }
+    h1 { margin: 0 0 12px; font-size: 20px; }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .box { background: #0f172a; padding: 10px; border-radius: 12px; }
+    .box small { display: block; color: #94a3b8; font-size: 11px; }
+    .box strong { font-size: 14px; }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    input, select, button { padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; font-size: 14px; }
+    input, select { background: #0f172a; color: #f8fafc; flex: 1; min-width: 110px; }
+    button { background: #22c55e; color: #052e16; font-weight: 700; border: none; cursor: pointer; }
+    ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+    li { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px 12px; border-radius: 10px; }
+    .inc { color: #4ade80; font-weight: 700; }
+    .exp { color: #f87171; font-weight: 700; }
+    .del { background: transparent; color: #94a3b8; padding: 4px 8px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Kirim-chiqim hisoblagichi</h1>
+    <div class="summary">
+      <div class="box"><small>Kirim</small><strong id="incTotal" class="inc">0</strong></div>
+      <div class="box"><small>Chiqim</small><strong id="expTotal" class="exp">0</strong></div>
+      <div class="box"><small>Balans</small><strong id="balance">0</strong></div>
+    </div>
+    <form id="form" class="row">
+      <select id="type">
+        <option value="expense">Chiqim</option>
+        <option value="income">Kirim</option>
+      </select>
+      <input id="note" type="text" placeholder="Izoh (masalan, tushlik)" required />
+      <input id="amount" type="number" min="1" step="any" placeholder="Summa" required />
+      <button type="submit">Qo‘shish</button>
+    </form>
+    <ul id="list"></ul>
+  </div>
+  <script>
+    const tg = window.Telegram?.WebApp;
+    tg?.ready?.();
+    tg?.expand?.();
 
+    const KEY = "hisob_kitob_items_v1";
+    let items = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+    const fmt = (n) => Number(n || 0).toLocaleString("uz-UZ");
+    const save = () => localStorage.setItem(KEY, JSON.stringify(items));
+
+    function render() {
+      const inc = items.filter(i => i.type === "income").reduce((s, i) => s + i.amount, 0);
+      const exp = items.filter(i => i.type === "expense").reduce((s, i) => s + i.amount, 0);
+      document.getElementById("incTotal").textContent = fmt(inc);
+      document.getElementById("expTotal").textContent = fmt(exp);
+      document.getElementById("balance").textContent = fmt(inc - exp);
+
+      const ul = document.getElementById("list");
+      ul.innerHTML = "";
+      items.slice().reverse().forEach((item) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div>
+            <div>${item.note}</div>
+            <small style="color:#94a3b8">${item.type === "income" ? "Kirim" : "Chiqim"}</small>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="${item.type === "income" ? "inc" : "exp"}">
+              ${item.type === "income" ? "+" : "-"}${fmt(item.amount)}
+            </span>
+            <button class="del" onclick="removeItem('${item.id}')">✕</button>
+          </div>`;
+        ul.appendChild(li);
+      });
+    }
+
+    window.removeItem = (id) => {
+      items = items.filter(i => i.id !== id);
+      save();
+      render();
+    };
+
+    document.getElementById("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const type = document.getElementById("type").value;
+      const note = document.getElementById("note").value.trim();
+      const amount = Number(document.getElementById("amount").value);
+      if (!note || !amount) return;
+      items.push({ id: String(Date.now()), type, note, amount });
+      save();
+      render();
+      e.target.reset();
+    });
+
+    render();
+  </script>
+</body>
+</html>
