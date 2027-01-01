@@ -1,36 +1,684 @@
-₩
-Xush kelibsiz,
-Murodjon
-          🇰🇷 KRW
-          🇺🇿 UZS
-        
-🌙
-Umumiy balans
-KRW (von)
-0 ₩
-↓ Kirim (oylik)
-+0 ₩
-↑ Chiqim (oylik)
--0 ₩
-🎤 Ayting yoki yozing
-Masalan: tushlik 45 ming
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kunlik Kirim-Chiqim</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f9d76;
+      --accent-2: #0a7a5c;
+      --inc-bg: #dcfce7;
+      --inc-fg: #15803d;
+      --exp-bg: #ffe4e6;
+      --exp-fg: #be123c;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #273549;
+      --accent: #10b981;
+      --accent-2: #059669;
+      --inc-bg: rgba(21, 128, 61, 0.22);
+      --inc-fg: #4ade80;
+      --exp-bg: rgba(190, 18, 60, 0.22);
+      --exp-fg: #fb7185;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .app { max-width: 480px; margin: 0 auto; padding: 14px 14px 24px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .greet { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; font-weight: 800; font-size: 20px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .greet small { display: block; color: var(--muted); font-size: 12px; }
+    .greet strong { font-size: 16px; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .select-pill, .icon-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 12px; height: 38px; padding: 0 10px; font-weight: 600; font-size: 13px;
+      cursor: pointer;
+    }
+    .icon-btn { width: 38px; padding: 0; display: grid; place-items: center; font-size: 16px; }
 
-OK
-+ Kirim qo‘shish − Chiqim qo‘shish
-Oylik budjet limiti
-⚙ Sozlash
-Joriy oy xarajatlari nazorati
+    .hero {
+      background: linear-gradient(135deg, #10b981 0%, #0f766e 100%);
+      color: #fff; border-radius: 24px; padding: 18px;
+      box-shadow: 0 14px 30px rgba(15, 118, 110, 0.25); margin-bottom: 12px;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .hero-top span { font-size: 13px; opacity: 0.9; }
+    .badge {
+      background: rgba(255,255,255,0.18); padding: 4px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .balance { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 14px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-box {
+      background: rgba(255,255,255,0.16); border-radius: 16px; padding: 11px 12px;
+      backdrop-filter: blur(6px);
+    }
+    .mini-box small { display: block; font-size: 12px; opacity: 0.9; margin-bottom: 4px; }
+    .mini-box strong { font-size: 15px; font-weight: 700; }
 
-Sarflandi: 0 ₩
-0%
-Limit: 1 500 000 ₩
-So‘nggi amaliyotlar
-Barchasi →
-🏠
-Asosiy
-📜
-Tarix 🎤Aytish
-🔔
-Eslatma
-📊
-Tahlil
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .action-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px 12px; display: flex; align-items: center; justify-content: center; gap: 10px;
+      font-weight: 700; font-size: 14px; color: var(--text); cursor: pointer; box-shadow: var(--shadow);
+    }
+    .dot {
+      width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center;
+      font-size: 17px; font-weight: 800;
+    }
+    .dot.inc { background: var(--inc-bg); color: var(--inc-fg); }
+    .dot.exp { background: var(--exp-bg); color: var(--exp-fg); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .card-head h3 { margin: 0; font-size: 15px; }
+    .sub { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+    .btn-soft {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .progress {
+      height: 10px; border-radius: 999px; background: var(--surface-2);
+      overflow: hidden; margin: 10px 0; border: 1px solid var(--border);
+    }
+    .progress > div {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #0ea5e9);
+      transition: width 0.25s ease;
+    }
+    .progress.over > div { background: #ef4444; }
+    .budget-meta {
+      display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600;
+    }
+
+    .tx-list { display: flex; flex-direction: column; gap: 8px; }
+    .tx-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 12px; border-radius: 14px; background: var(--surface-2);
+    }
+    .tx-left strong { display: block; font-size: 14px; }
+    .tx-left small { color: var(--muted); font-size: 12px; }
+    .tx-right { text-align: right; display: flex; align-items: center; gap: 8px; }
+    .inc-txt { color: var(--inc-fg); font-weight: 700; font-size: 14px; }
+    .exp-txt { color: var(--exp-fg); font-weight: 700; font-size: 14px; }
+    .del-btn {
+      border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 15px;
+    }
+
+    .form-grid { display: flex; flex-direction: column; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .field input, .field select {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 12px; padding: 11px 12px; font-size: 14px; outline: none;
+    }
+    .submit-btn {
+      border: none; background: var(--accent); color: #fff; border-radius: 14px;
+      padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+
+    .stat-row {
+      display: flex; justify-content: space-between; padding: 10px 0;
+      border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .stat-row:last-child { border-bottom: none; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 20;
+    }
+    .nav button {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11px; font-weight: 600; padding: 4px; cursor: pointer;
+    }
+    .nav button.active { color: var(--accent); }
+    .nav span { font-size: 17px; }
+    .link-btn {
+      border: none; background: transparent; color: var(--accent);
+      font-weight: 700; font-size: 13px; cursor: pointer; padding: 0;
+    }
+    body, body.dark { --bg:#0f1424; --surface:#1a2138; --surface-2:#232c48; --text:#f4f6ff; --muted:#a3adca; --border:#313c5e; --accent:#e0564a; --accent-2:#b53a31; --inc-bg:#163b30; --inc-fg:#5fdca4; --exp-bg:#45202a; --exp-fg:#ff8d97; }
+    .hero { position:relative; overflow:hidden; padding-bottom:52px; background:radial-gradient(circle at 86% 24%,#ffe9a8 0 17px,transparent 18px),linear-gradient(170deg,#8f2b2b,#d4503f); }
+    .hero::after { content:""; position:absolute; left:-5%; right:-5%; bottom:-22px; height:52px; background:#eef2ff; border-radius:50% 60% 0 0; }
+    .nav { grid-template-columns:repeat(5,1fr); align-items:end; }
+    .nav .mic { color:var(--text); }
+    .nav .mic span { width:52px; height:52px; margin-top:-26px; border-radius:50%; background:var(--accent); display:grid; place-items:center; font-size:24px; }
+    .quick { display:flex; gap:8px; }
+    .quick input { flex:1; min-width:0; border:1px solid var(--border); background:var(--surface-2); color:var(--text); border-radius:12px; padding:11px; font-size:16px; }
+    .flake { position:fixed; top:-20px; color:#fff; opacity:.35; pointer-events:none; animation:fall linear infinite; }
+    @keyframes fall { to { transform:translateY(105vh); } }
+    @media (prefers-reduced-motion:reduce) { .flake { display:none; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="greet">
+        <div class="avatar">₩</div>
+        <div>
+          <small>Xush kelibsiz,</small>
+          <strong id="userName">Murodjon</strong>
+        </div>
+      </div>
+      <div class="controls">
+        <select id="currency" class="select-pill" aria-label="Valyuta">
+          <option value="KRW">🇰🇷 KRW</option>
+          <option value="UZS">🇺🇿 UZS</option>
+        </select>
+        <button id="themeBtn" class="icon-btn" type="button" title="Rejim">🌙</button>
+      </div>
+    </div>
+
+    <!-- ASOSIY -->
+    <section id="tab-home" class="tab-pane active">
+      <div class="hero">
+        <div class="hero-top">
+          <span>Umumiy balans</span>
+          <span id="currencyBadge" class="badge">KRW (von)</span>
+        </div>
+        <div id="balanceText" class="balance">0 ₩</div>
+        <div class="hero-grid">
+          <div class="mini-box">
+            <small>↓ Kirim (oylik)</small>
+            <strong id="monthInc">+0 ₩</strong>
+          </div>
+          <div class="mini-box">
+            <small>↑ Chiqim (oylik)</small>
+            <strong id="monthExp">-0 ₩</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>🎤 Ayting yoki yozing</h3></div>
+        <p class="sub" id="voiceMsg">Masalan: tushlik 45 ming</p>
+        <div class="quick">
+          <input id="quickText" aria-label="Tez yozuv" placeholder="taksi 12 ming" />
+          <button class="submit-btn" id="quickBtn" type="button">OK</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="action-card" type="button" onclick="openAdd('income')">
+          <span class="dot inc">+</span> Kirim qo‘shish
+        </button>
+        <button class="action-card" type="button" onclick="openAdd('expense')">
+          <span class="dot exp">−</span> Chiqim qo‘shish
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Oylik budjet limiti</h3>
+          <button class="btn-soft" type="button" onclick="editBudget()">⚙ Sozlash</button>
+        </div>
+        <p class="sub">Joriy oy xarajatlari nazorati</p>
+        <div id="budgetBar" class="progress"><div></div></div>
+        <div class="budget-meta">
+          <span id="budgetSpent">Sarflandi: 0 ₩</span>
+          <span id="budgetPct">0%</span>
+          <span id="budgetLimit">Limit: 1 500 000 ₩</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>So‘nggi amaliyotlar</h3>
+          <button class="link-btn" type="button" onclick="switchTab('history')">Barchasi →</button>
+        </div>
+        <div id="recentList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- QO'SHISH -->
+    <section id="tab-add" class="tab-pane">
+      <div class="card">
+        <div class="card-head"><h3>Yangi amaliyot qo‘shish</h3></div>
+        <form id="txForm" class="form-grid">
+          <div class="field">
+            <label for="txType">Turi</label>
+            <select id="txType">
+              <option value="expense">Chiqim (−)</option>
+              <option value="income">Kirim (+)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="txAmount">Summa</label>
+            <input id="txAmount" type="number" min="1" step="any" placeholder="Masalan: 25000" required />
+          </div>
+          <div class="field">
+            <label for="txCategory">Kategoriya</label>
+            <select id="txCategory">
+              <option value="Oziq-ovqat">Oziq-ovqat</option>
+              <option value="Transport">Transport</option>
+              <option value="Uy-joy / Kommunal">Uy-joy / Kommunal</option>
+              <option value="Maosh / Ish">Maosh / Ish</option>
+              <option value="Boshqa">Boshqa</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="txNote">Izoh</label>
+            <input id="txNote" type="text" placeholder="Masalan: tushlik yoki yoqilg‘i" />
+          </div>
+          <button class="submit-btn" type="submit">Saqlash</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TARIX -->
+    <section id="tab-history" class="tab-pane">
+      <div class="card">
+        <div class="card-head">
+          <h3>Barcha amaliyotlar</h3>
+          <select id="filterType" class="select-pill" style="height:32px;font-size:12px;">
+            <option value="all">Barchasi</option>
+            <option value="income">Faqat kirim</option>
+            <option value="expense">Faqat chiqim</option>
+          </select>
+        </div>
+        <div id="historyList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-remind" class="tab-pane">
+      <div class="card">
+        <div class="card-head"><h3>Eslatma qo‘shish</h3></div>
+        <form id="remForm" class="form-grid">
+          <div class="field"><label for="remText">Nimani eslatay?</label><input id="remText" required maxlength="80" placeholder="Ijara to‘lash" /></div>
+          <div class="field"><label for="remTime">Qachon?</label><input id="remTime" type="datetime-local" required /></div>
+          <button class="submit-btn" type="submit">Eslatmani saqlash</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Eslatmalar</h3></div>
+        <p class="sub">📅 tugmasi taqvimga qo‘shadi. U yerda “Saqlash”ni bosing.</p>
+        <div id="remList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- TAHLIL -->
+    <section id="tab-stats" class="tab-pane">
+      <div class="card">
+        <div class="card-head"><h3>Oylik tahlil</h3></div>
+        <div class="stat-row"><span>Jami kirim</span><strong id="stInc" class="inc-txt">0</strong></div>
+        <div class="stat-row"><span>Jami chiqim</span><strong id="stExp" class="exp-txt">0</strong></div>
+        <div class="stat-row"><span>Sof qoldiq</span><strong id="stNet">0</strong></div>
+        <div class="stat-row"><span>Amaliyotlar soni</span><strong id="stCount">0</strong></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Kategoriyalar bo‘yicha chiqim</h3></div>
+        <div id="catStats"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav">
+    <button id="nav-home" class="active" type="button" onclick="switchTab('home')">
+      <span>🏠</span>Asosiy
+    </button>
+    <button id="nav-history" type="button" onclick="switchTab('history')">
+      <span>📜</span>Tarix
+    </button>
+    <button class="mic" type="button" onclick="startVoice()">
+      <span>🎤</span>Aytish
+    </button>
+    <button id="nav-remind" type="button" onclick="switchTab('remind')">
+      <span>🔔</span>Eslatma
+    </button>
+    <button id="nav-stats" type="button" onclick="switchTab('stats')">
+      <span>📊</span>Tahlil
+    </button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    tg?.ready?.();
+    tg?.expand?.();
+
+    const tgFirstName = tg?.initDataUnsafe?.user?.first_name;
+    if (tgFirstName) {
+      document.getElementById("userName").textContent = tgFirstName;
+    }
+
+    const STORAGE_KEY = "kunlik_kirim_chiqim_v1";
+    const defaultState = {
+      currency: "KRW",
+      dark: false,
+      budget: { KRW: 1500000, UZS: 15000000 },
+      items: [],
+      reminders: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return {
+          currency: raw.currency === "UZS" ? "UZS" : "KRW",
+          dark: Boolean(raw.dark),
+          budget: {
+            KRW: Number(raw.budget?.KRW) || 1500000,
+            UZS: Number(raw.budget?.UZS) || 15000000
+          },
+          items: Array.isArray(raw.items) ? raw.items : [],
+          reminders: Array.isArray(raw.reminders) ? raw.reminders : []
+        };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fmtMoney(val, cur = state.currency) {
+      const n = Math.round(Number(val) || 0);
+      const formatted = n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return cur === "KRW" ? `${formatted} ₩` : `${formatted} so‘m`;
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle("dark", state.dark);
+      document.getElementById("themeBtn").textContent = state.dark ? "☀️" : "🌙";
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav button").forEach(el => el.classList.remove("active"));
+      document.getElementById(`tab-${tab}`).classList.add("active");
+      document.getElementById(`nav-${tab}`)?.classList.add("active");
+      render();
+    }
+
+    function openAdd(type) {
+      document.getElementById("txType").value = type;
+      switchTab("add");
+      document.getElementById("txAmount").focus();
+    }
+
+    function editBudget() {
+      const cur = state.currency;
+      const current = state.budget[cur];
+      const input = prompt(`Oylik budjet limitini kiriting (${cur}):`, String(current));
+      if (input === null) return;
+      const num = Number(String(input).replace(/\s+/g, ""));
+      if (!Number.isFinite(num) || num <= 0) return;
+      state.budget[cur] = num;
+      saveState();
+      render();
+    }
+
+    function deleteItem(id) {
+      state.items = state.items.filter(i => i.id !== id);
+      saveState();
+      render();
+    }
+
+    function renderList(container, list) {
+      if (!list.length) {
+        container.innerHTML = `<p class="sub" style="margin:6px 0;">Hali amaliyotlar yo‘q.</p>`;
+        return;
+      }
+      container.innerHTML = list.map(item => {
+        const isInc = item.type === "income";
+        const sign = isInc ? "+" : "-";
+        const cls = isInc ? "inc-txt" : "exp-txt";
+        const title = item.note || item.category;
+        return `
+          <div class="tx-item">
+            <div class="tx-left">
+              <strong>${escapeHtml(title)}</strong>
+              <small>${escapeHtml(item.category)} · ${escapeHtml(item.date)}</small>
+            </div>
+            <div class="tx-right">
+              <span class="${cls}">${sign}${fmtMoney(item.amount, item.currency || state.currency)}</span>
+              <button class="del-btn" type="button" onclick="deleteItem('${item.id}')" title="O‘chirish">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function render() {
+      applyTheme();
+      const cur = state.currency;
+      document.getElementById("currency").value = cur;
+      document.getElementById("currencyBadge").textContent = cur === "KRW" ? "KRW (von)" : "UZS (so‘m)";
+
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+      const curItems = state.items.filter(i => (i.currency || "KRW") === cur);
+      const monthItems = curItems.filter(i => (i.ym || "") === ym);
+
+      const totalInc = curItems.filter(i => i.type === "income").reduce((s, i) => s + i.amount, 0);
+      const totalExp = curItems.filter(i => i.type === "expense").reduce((s, i) => s + i.amount, 0);
+      const balance = totalInc - totalExp;
+
+      const mInc = monthItems.filter(i => i.type === "income").reduce((s, i) => s + i.amount, 0);
+      const mExp = monthItems.filter(i => i.type === "expense").reduce((s, i) => s + i.amount, 0);
+
+      document.getElementById("balanceText").textContent = fmtMoney(balance, cur);
+      document.getElementById("monthInc").textContent = `+${fmtMoney(mInc, cur)}`;
+      document.getElementById("monthExp").textContent = `-${fmtMoney(mExp, cur)}`;
+
+      const limit = state.budget[cur] || 1500000;
+      const pct = Math.min(100, Math.round((mExp / limit) * 100));
+      const bar = document.getElementById("budgetBar");
+      bar.classList.toggle("over", mExp > limit);
+      bar.firstElementChild.style.width = `${pct}%`;
+      document.getElementById("budgetSpent").textContent = `Sarflandi: ${fmtMoney(mExp, cur)}`;
+      document.getElementById("budgetPct").textContent = `${pct}%`;
+      document.getElementById("budgetLimit").textContent = `Limit: ${fmtMoney(limit, cur)}`;
+
+      const ordered = curItems.slice().reverse();
+      renderList(document.getElementById("recentList"), ordered.slice(0, 5));
+
+      const filter = document.getElementById("filterType").value;
+      const filtered = filter === "all" ? ordered : ordered.filter(i => i.type === filter);
+      renderList(document.getElementById("historyList"), filtered);
+
+      document.getElementById("stInc").textContent = fmtMoney(mInc, cur);
+      document.getElementById("stExp").textContent = fmtMoney(mExp, cur);
+      document.getElementById("stNet").textContent = fmtMoney(mInc - mExp, cur);
+      document.getElementById("stCount").textContent = String(monthItems.length);
+
+      const byCat = {};
+      monthItems.filter(i => i.type === "expense").forEach(i => {
+        byCat[i.category] = (byCat[i.category] || 0) + i.amount;
+      });
+      const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      document.getElementById("catStats").innerHTML = catEntries.length
+        ? catEntries.map(([k, v]) => `<div class="stat-row"><span>${escapeHtml(k)}</span><strong>${fmtMoney(v, cur)}</strong></div>`).join("")
+        : `<p class="sub" style="margin:6px 0;">Bu oyda chiqim yo‘q.</p>`;
+    }
+
+    document.getElementById("currency").addEventListener("change", (e) => {
+      state.currency = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      state.dark = !state.dark;
+      saveState();
+      render();
+    });
+
+    document.getElementById("filterType").addEventListener("change", render);
+
+    document.getElementById("txForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const type = document.getElementById("txType").value;
+      const amount = Number(document.getElementById("txAmount").value);
+      const category = document.getElementById("txCategory").value;
+      const note = document.getElementById("txNote").value.trim();
+      if (!Number.isFinite(amount) || amount <= 0) return;
+
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const date = now.toLocaleDateString("uz-UZ", { day: "2-digit", month: "2-digit" });
+
+      state.items.push({
+        id: String(Date.now()),
+        type,
+        amount,
+        category,
+        note,
+        currency: state.currency,
+        ym,
+        date
+      });
+      saveState();
+      e.target.reset();
+      switchTab("home");
+    });
+
+    // Matndan summa va toifani ajratish
+    function parseQuick(text) {
+      let t = text.toLowerCase().replace(/(\d)[ ,](?=\d{3}(\D|$))/g, "$1");
+      let amount = 0;
+      t = t.replace(/(\d+(?:[.,]\d+)?)\s*(million|mln|ming)?/g, (m, n, u) => {
+        amount += Number(n.replace(",", ".")) * (u === "ming" ? 1000 : u ? 1000000 : 1);
+        return " ";
+      });
+      const income = /maosh|oylik|kirim|daromad|arbayt|keldi/.test(t);
+      const category = income ? "Maosh / Ish"
+        : /tushlik|ovqat|non|bozor|market/.test(t) ? "Oziq-ovqat"
+        : /taksi|avtobus|benzin|metro|yo‘l/.test(t) ? "Transport"
+        : /ijara|kommunal|svet|gaz|internet|telefon/.test(t) ? "Uy-joy / Kommunal"
+        : "Boshqa";
+      return { amount: Math.round(amount), type: income ? "income" : "expense", category };
+    }
+
+    function fillFromText(text) {
+      const r = parseQuick(text);
+      if (!r.amount) {
+        document.getElementById("voiceMsg").textContent = "Summani raqam bilan ayting, masalan: non 3 ming";
+        return;
+      }
+      document.getElementById("txType").value = r.type;
+      document.getElementById("txAmount").value = r.amount;
+      document.getElementById("txCategory").value = r.category;
+      document.getElementById("txNote").value = text;
+      document.getElementById("quickText").value = "";
+      switchTab("add");
+    }
+
+    function startVoice() {
+      switchTab("home");
+      const msg = document.getElementById("voiceMsg");
+      const input = document.getElementById("quickText");
+      const fallback = () => {
+        msg.textContent = "Bu telefonda ovoz to‘g‘ridan-to‘g‘ri ishlamadi. Matn bilan yozing.";
+        input.focus();
+      };
+      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Rec) return fallback();
+      try {
+        const rec = new Rec();
+        rec.lang = "uz-UZ";
+        rec.onresult = e => fillFromText(e.results[0][0].transcript);
+        rec.onerror = fallback;
+        rec.start();
+        msg.textContent = "Eshityapman…";
+      } catch { fallback(); }
+    }
+
+    document.getElementById("quickBtn").addEventListener("click", () => fillFromText(document.getElementById("quickText").value.trim()));
+
+    function renderReminders() {
+      const list = state.reminders.slice().sort((a, b) => a.time.localeCompare(b.time));
+      document.getElementById("remList").innerHTML = list.map(r => `
+        <div class="tx-item">
+          <div class="tx-left"><strong>${escapeHtml(r.text)}</strong><small>${escapeHtml(r.time.replace("T", " "))}</small></div>
+          <div class="tx-right">
+            <button class="del-btn" type="button" onclick="toCalendar('${r.id}')" aria-label="Taqvimga qo‘shish">📅</button>
+            <button class="del-btn" type="button" onclick="delReminder('${r.id}')" aria-label="O‘chirish">✕</button>
+          </div>
+        </div>`).join("") || `<p class="sub">Hali eslatma yo‘q.</p>`;
+    }
+
+    function toCalendar(id) {
+      const r = state.reminders.find(x => x.id === id);
+      const s = r.time.replace(/[-:]/g, "") + "00";
+      const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(r.text)}&dates=${s}/${s}`;
+      if (tg?.initData) tg.openLink(url); else window.open(url, "_blank");
+    }
+
+    function delReminder(id) {
+      state.reminders = state.reminders.filter(r => r.id !== id);
+      saveState();
+      renderReminders();
+    }
+
+    document.getElementById("remForm").addEventListener("submit", e => {
+      e.preventDefault();
+      state.reminders = state.reminders || [];
+      state.reminders.push({ id: String(Date.now()), text: document.getElementById("remText").value.trim(), time: document.getElementById("remTime").value });
+      saveState();
+      e.target.reset();
+      renderReminders();
+    });
+
+    for (let i = 0; i < 14; i++) {
+      const f = document.createElement("div");
+      f.className = "flake";
+      f.textContent = "❄";
+      f.style.cssText = `left:${Math.random() * 100}%;animation-duration:${8 + Math.random() * 10}s;animation-delay:-${Math.random() * 10}s`;
+      document.body.appendChild(f);
+    }
+
+    state.reminders = state.reminders || [];
+    renderReminders();
+    render();
+  </script>
+</body>
+</html>
